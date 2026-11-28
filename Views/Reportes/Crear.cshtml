@@ -1,0 +1,28 @@
+@model CreateReportViewModel
+@{ViewData["Title"]="Reportar incidencia";}
+<div class="container form-page"><div class="form-card wide"><div class="eyebrow">PARTICIPACIÓN CIUDADANA</div><h2>Registrar una incidencia</h2><p>Comparte lo que ocurre en tu zona. Tu reporte se mostrará como información ciudadana y el sistema buscará coincidencias cercanas.</p><form asp-action="Crear" method="post" enctype="multipart/form-data"><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="row g-3"><div class="col-md-6"><label asp-for="Type">Tipo de incidencia</label><select asp-for="Type" asp-items="Html.GetEnumSelectList<IncidentType>()" class="form-select"></select></div><div class="col-md-6">
+<label asp-for="District">Distrito</label>
+<select asp-for="District" class="form-select" required>
+<option value="">Selecciona tu distrito</option>
+<option value="Trujillo">Trujillo</option>
+<option value="El Porvenir">El Porvenir</option>
+<option value="Florencia de Mora">Florencia de Mora</option>
+<option value="Huanchaco">Huanchaco</option>
+<option value="La Esperanza">La Esperanza</option>
+<option value="Laredo">Laredo</option>
+<option value="Moche">Moche</option>
+<option value="Poroto">Poroto</option>
+<option value="Salaverry">Salaverry</option>
+<option value="Simbal">Simbal</option>
+<option value="Víctor Larco Herrera">Víctor Larco Herrera</option>
+</select>
+<span asp-validation-for="District" class="text-danger"></span>
+<small class="muted">Selecciona uno de los 11 distritos de la provincia de Trujillo.</small>
+</div><div class="col-12"><label asp-for="Description">Descripción</label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe qué sucede, desde cuándo y si observas alguna situación adicional..."></textarea><span asp-validation-for="Description" class="text-danger"></span></div><div class="col-md-6"><label asp-for="OccurredAt">¿Desde cuándo ocurre?</label><input asp-for="OccurredAt" type="datetime-local" class="form-control" value="@Model.OccurredAt.ToString("yyyy-MM-ddTHH:mm")"/></div><div class="col-md-6"><label>Evidencia (opcional)</label><input type="file" name="evidence" class="form-control" accept="image/png,image/jpeg,image/webp"/><small class="muted">JPG, PNG o WEBP. Máximo 5 MB.</small></div></div><div class="row g-3 mt-1"><div class="col-md-4"><label asp-for="AffectedHouseholdsEstimate">Viviendas que estimas afectadas (opcional)</label><input asp-for="AffectedHouseholdsEstimate" class="form-control" type="number" min="0" placeholder="Ej. 8"/><small class="muted">Es una estimación declarada, no un conteo verificado.</small></div><div class="col-md-4"><label asp-for="EssentialServiceAffected">¿Conoces un servicio esencial afectado?</label><select asp-for="EssentialServiceAffected" class="form-select"><option value="">No lo sé</option><option value="true">Sí</option><option value="false">No</option></select></div><div class="col-md-4"><label asp-for="Severity">Gravedad percibida (1 a 5)</label><select asp-for="Severity" class="form-select"><option value="">No especificar</option><option value="1">1 · Leve</option><option value="2">2</option><option value="3">3 · Moderada</option><option value="4">4</option><option value="5">5 · Muy grave</option></select></div></div><hr/><h5>Ubicación de la incidencia</h5><p class="muted">Puedes utilizar la ubicación del dispositivo o seleccionar manualmente el punto en el mapa.</p><button type="button" class="btn-outline-aqua mb-3" onclick="useDeviceLocation()">⌖ Usar mi ubicación actual</button><div id="pickMap" class="pick-map"></div><div class="row g-3 mt-1">
+<div class="col-12">
+<label asp-for="Address">Dirección aproximada</label>
+<input asp-for="Address" id="Address" class="form-control" maxlength="300" placeholder="Selecciona un punto en el mapa para identificar la dirección" readonly />
+<small id="addressStatus" class="muted" aria-live="polite">La dirección se completará al seleccionar un punto.</small>
+</div>
+<div class="col-md-6"><label asp-for="Latitude">Latitud</label><input asp-for="Latitude" id="Latitude" class="form-control" type="number" step="any" required/></div><div class="col-md-6"><label asp-for="Longitude">Longitud</label><input asp-for="Longitude" id="Longitude" class="form-control" type="number" step="any" required/></div></div><button class="btn-aqua w-100 mt-4">Enviar reporte</button></form></div></div>
+@section Scripts{<script>initLocationPicker('pickMap','Latitude','Longitude','Address','addressStatus');</script>}

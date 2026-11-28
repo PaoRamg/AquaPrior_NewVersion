@@ -1,0 +1,3 @@
+@model List<Incident>
+@{ViewData["Title"]="Panel institucional";}
+<div class="container section"><div class="eyebrow">COLABORACIÓN INSTITUCIONAL</div><h2>Incidencias para revisión</h2><p class="muted">La revisión es voluntaria. Los datos ciudadanos siguen disponibles aunque no se registre ninguna intervención.</p><div class="table-wrap"><table class="table aqua-table"><thead><tr><th>Incidencia</th><th>Distrito</th><th>Reportes</th><th>Prioridad</th><th>Estado</th><th></th></tr></thead><tbody>@foreach(var i in Model){<tr><td>#@i.Id · @i.Type</td><td>@i.District</td><td>@i.Reports.Count</td><td>@i.PriorityScore / 100 · @i.PriorityLabel</td><td>@i.Status</td><td><a asp-action="Detalle" asp-route-id="@i.Id">Revisar</a></td></tr>}</tbody></table></div></div>

@@ -1,0 +1,103 @@
+@model IEnumerable<AquaPrior.Models.Incident>
+
+@{
+    ViewData["Title"] = "Zonas afectadas";
+    var incidents = Model?.OrderByDescending(i => i.PriorityScore).ToList()
+                    ?? new List<AquaPrior.Models.Incident>();
+    var totalReports = incidents.Sum(i => i.ReportCount);
+    var totalHouseholds = incidents.Sum(i => i.AffectedHouseholds);
+}
+
+<section class="zones-page">
+    <div class="container section">
+        <header class="zones-heading">
+            <div>
+                <div class="eyebrow">AQUAPRIOR · TRUJILLO</div>
+                <h1>Zonas afectadas</h1>
+                <p>Consulta las incidencias agrupadas por sector, conoce su prioridad estimada y revisa la información disponible.</p>
+            </div>
+            <a class="btn-aqua" asp-controller="Mapa" asp-action="Index">⌖ Ver mapa de reportes</a>
+        </header>
+
+        <div class="zones-summary" aria-label="Resumen de incidencias">
+            <article class="zone-summary-card">
+                <span class="zone-summary-icon" aria-hidden="true">⌖</span>
+                <div><span>Zonas identificadas</span><strong>@incidents.Count</strong></div>
+            </article>
+            <article class="zone-summary-card">
+                <span class="zone-summary-icon blue" aria-hidden="true">▤</span>
+                <div><span>Reportes recibidos</span><strong>@totalReports</strong></div>
+            </article>
+            <article class="zone-summary-card">
+                <span class="zone-summary-icon violet" aria-hidden="true">⌂</span>
+                <div><span>Hogares potencialmente afectados</span><strong>@totalHouseholds</strong></div>
+            </article>
+        </div>
+
+        <div class="zones-list-heading">
+            <div>
+                <div class="eyebrow">SEGUIMIENTO CIUDADANO</div>
+                <h2>Incidencias por zona</h2>
+            </div>
+            <span class="zones-count">@incidents.Count incidencia(s)</span>
+        </div>
+
+        @if (!incidents.Any())
+        {
+            <div class="zones-empty">
+                <span aria-hidden="true">💧</span>
+                <h3>Por ahora no hay zonas reportadas</h3>
+                <p>Cuando se registren incidencias, aparecerán aquí para facilitar su consulta.</p>
+                <a class="btn-aqua" asp-controller="Reportes" asp-action="Crear">Reportar una incidencia</a>
+            </div>
+        }
+        else
+        {
+            <div class="zones-grid">
+                @foreach (var item in incidents)
+                {
+                    var coverage = Math.Clamp(item.DataCoverage, 0, 100);
+                    var priorityClass = item.PriorityScore >= 75 ? "priority-high"
+                        : item.PriorityScore >= 45 ? "priority-medium" : "priority-low";
+
+                    <article class="zone-card">
+                        <div class="zone-card-top">
+                            <span class="zone-type">@item.Type</span>
+                            <span class="zone-status">@item.Status</span>
+                        </div>
+
+                        <h3>@item.District</h3>
+                        <p class="zone-date">Último reporte: @item.LastReportedAt.ToString("dd/MM/yyyy · HH:mm")</p>
+
+                        <div class="zone-metrics">
+                            <div><span>Reportes</span><strong>@item.ReportCount</strong></div>
+                            <div><span>Hogares afectados</span><strong>@item.AffectedHouseholds</strong></div>
+                            <div><span>Prioridad estimada</span><strong class="@priorityClass">@item.PriorityLabel</strong></div>
+                            <div><span>Puntaje</span><strong>@item.PriorityScore.ToString("0.0") / 100</strong></div>
+                        </div>
+
+                        <div class="zone-coverage">
+                            <div class="coverage-label">
+                                <span>Cobertura de datos</span>
+                                <strong>@item.DataCoverage.ToString("0.0")%</strong>
+                            </div>
+                            <div class="coverage-track" role="progressbar"
+                                 aria-label="Cobertura de datos de la incidencia"
+                                 aria-valuemin="0" aria-valuemax="100"
+                                 aria-valuenow="@coverage">
+                                <span style="width: @coverage.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Zonas" asp-action="Details" asp-route-id="@item.Id"
+                           class="zone-details-link">
+                            Consultar detalles <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                }
+            </div>
+        }
+
+        <p class="zones-disclaimer">La prioridad es una estimación automática basada en los datos reportados. No representa una evaluación técnica oficial ni confirma por sí sola la causa de la interrupción.</p>
+    </div>
+</section>

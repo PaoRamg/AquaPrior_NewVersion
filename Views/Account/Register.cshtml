@@ -1,0 +1,116 @@
+@model RegisterViewModel
+
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<div class="form-page">
+    <div class="form-card">
+
+        <div class="eyebrow">ÚNETE A AQUAPRIOR</div>
+
+        <h2>Crear cuenta</h2>
+
+        <p>
+            Regístrate para comunicar incidencias y hacer
+            seguimiento de tus reportes.
+        </p>
+
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FullName">
+                    Nombre completo
+                </label>
+
+                <input asp-for="FullName"
+                       class="form-control"
+                       placeholder="Ingresa tu nombre completo" />
+
+                <span asp-validation-for="FullName"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email">
+                    Correo electrónico
+                </label>
+
+                <input asp-for="Email"
+                       class="form-control"
+                       placeholder="correo@ejemplo.com" />
+
+                <span asp-validation-for="Email"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password">
+                    Contraseña
+                </label>
+
+                <input asp-for="Password"
+                       type="password"
+                       class="form-control"
+                       placeholder="Crea una contraseña" />
+
+                <span asp-validation-for="Password"
+                      class="text-danger">
+                </span>
+                <small class="text-muted d-block mt-2">
+                    Tu contraseña debe cumplir estos requisitos:
+                </small>
+
+                <ul class="text-muted small mt-1">
+                    <li>Al menos 8 caracteres.</li>
+                    <li>Al menos una letra mayúscula (A-Z).</li>
+                    <li>Al menos una letra minúscula (a-z).</li>
+                    <li>Al menos un número (0-9).</li>
+                    <li>Al menos un carácter especial (!, @@, #, $, etc.).</li>
+                </ul>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword">
+                    Confirmar contraseña
+                </label>
+
+                <input asp-for="ConfirmPassword"
+                       type="password"
+                       class="form-control"
+                       placeholder="Repite tu contraseña" />
+
+                <span asp-validation-for="ConfirmPassword"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <button type="submit"
+                    class="btn-aqua w-100 mt-3">
+                Crear cuenta
+            </button>
+
+        </form>
+
+        <p class="mt-3">
+            ¿Ya tienes cuenta?
+            <a asp-controller="Account"
+               asp-action="Login">
+                Inicia sesión
+            </a>
+        </p>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

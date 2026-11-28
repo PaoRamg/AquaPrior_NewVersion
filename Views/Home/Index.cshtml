@@ -1,0 +1,140 @@
+@using AquaPrior.Models
+@{
+    ViewData["Title"] = "Inicio";
+    var incidents = ViewBag.Incidents as List<Incident> ?? new();
+}
+
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-content">
+            <div class="eyebrow">TRUJILLO · AGUA POTABLE</div>
+            <h1>¿Hay un corte de agua<br />en <span class="mint">tu zona?</span></h1>
+            <p>Una incidencia reportada a tiempo ayuda a conocer mejor lo que ocurre en cada sector. Consulta, informa y mantente al tanto de tu comunidad.</p>
+            <div class="hero-actions">
+                <a class="btn-aqua" asp-controller="Reportes" asp-action="Crear">⚑ Reportar un corte de agua</a>
+                <a class="btn-outline-aqua" asp-controller="Mapa" asp-action="Index">⌖ Consultar mapa de reportes</a>
+            </div>
+            <p class="hero-note">Tu reporte suma información para comprender dónde se necesita atención.</p>
+        </div>
+
+        <div class="hero-carousel" aria-label="Imágenes sobre el acceso al agua">
+            <div id="waterStories" class="carousel slide" data-bs-interval="false">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img src="~/images/home/familia-agua.jpg" class="d-block w-100"
+                             alt="Familia llenando recipientes de agua en su hogar" />
+                        <div class="carousel-caption">
+                            <span class="story-tag">AGUA EN EL HOGAR</span>
+                            <h2>El agua es parte de cada día</h2>
+                            <p>Comunica las interrupciones que afectan a tu sector.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="~/images/home/tuberia-danada.jpg" class="d-block w-100"
+                             alt="Tubería de agua dañada que pierde agua en una calle" />
+                        <div class="carousel-caption">
+                            <span class="story-tag">INCIDENCIAS EN LA VÍA</span>
+                            <h2>Un problema visible también importa</h2>
+                            <p>Ubica el punto para ayudar a identificar la zona afectada.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="~/images/home/apoyo-comunitario.jpg" class="d-block w-100"
+                             alt="Vecinos recibiendo agua de un camión cisterna" />
+                        <div class="carousel-caption">
+                            <span class="story-tag">COMUNIDAD INFORMADA</span>
+                            <h2>La información nos conecta</h2>
+                            <p>Consulta los reportes y conoce lo que sucede cerca de ti.</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#waterStories" data-bs-slide="prev" aria-label="Ver imagen anterior">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#waterStories" data-bs-slide="next" aria-label="Ver imagen siguiente">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#waterStories" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Imagen 1"></button>
+                    <button type="button" data-bs-target="#waterStories" data-bs-slide-to="1" aria-label="Imagen 2"></button>
+                    <button type="button" data-bs-target="#waterStories" data-bs-slide-to="2" aria-label="Imagen 3"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section" aria-labelledby="current-summary">
+    <div class="eyebrow">RESUMEN DE LA SITUACIÓN ACTUAL</div>
+    <h2 id="current-summary">La información más reciente</h2>
+    <div class="stats-grid">
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true">⌖</span><div><strong>@ViewBag.AffectedZones</strong><label>Zonas afectadas</label><small>Incidencias agrupadas</small></div></div>
+        <div class="stat-card"><span class="stat-icon blue" aria-hidden="true">▤</span><div><strong>@ViewBag.ReportCount</strong><label>Reportes ciudadanos</label><small>En total registrados</small></div></div>
+        <div class="stat-card"><span class="stat-icon violet" aria-hidden="true">✓</span><div><strong>@ViewBag.Verified</strong><label>Revisadas institucionalmente</label><small>No equivale a verificación técnica independiente</small></div></div>
+    </div>
+
+    <div class="map-feature">
+        <div id="homeMap" class="map-preview" role="region" aria-label="Mapa de ubicación de las incidencias reportadas"></div>
+        <div class="map-copy">
+            <div class="eyebrow">MAPA DE REPORTES</div>
+            <h3>Explora las zonas afectadas</h3>
+            <p>Consulta los reportes ciudadanos y conoce qué sectores presentan interrupciones del servicio de agua potable.</p>
+            <a class="btn-aqua" asp-controller="Mapa" asp-action="Index">Explorar mapa completo →</a>
+        </div>
+    </div>
+
+    <div class="community-callout">
+        <div class="community-icon" aria-hidden="true">💧</div>
+        <div>
+            <div class="eyebrow">TU PARTICIPACIÓN CUENTA</div>
+            <h3>¿Notaste una interrupción en tu calle?</h3>
+            <p>Compartir dónde ocurre y cuándo comenzó ayuda a construir una visión más clara de la situación. Reporta solo información que hayas observado.</p>
+        </div>
+        <a class="btn-outline-aqua" asp-controller="Reportes" asp-action="Crear">Compartir un reporte</a>
+    </div>
+
+    <div class="section-head">
+        <div><div class="eyebrow">ÚLTIMAS INCIDENCIAS</div><h2>Zonas con reportes recientes</h2></div>
+        <a asp-controller="Zonas" asp-action="Index">Ver todas las zonas →</a>
+    </div>
+    <div class="table-wrap">
+        <table class="table aqua-table">
+            <caption class="visually-hidden">Últimas incidencias registradas en AquaPrior</caption>
+            <thead><tr><th scope="col">Zona / Distrito</th><th scope="col">Reportes</th><th scope="col">Prioridad</th><th scope="col">Estado</th></tr></thead>
+            <tbody>
+            @foreach (var i in incidents.Take(5))
+            {
+                <tr><td>@i.District</td><td>@i.ReportCount</td><td><span class="priority">@i.PriorityLabel · @i.PriorityScore.ToString("0.0")</span></td><td>@i.Status</td></tr>
+            }
+            @if (!incidents.Any())
+            {
+                <tr><td colspan="4" class="empty">Aún no hay incidencias registradas. Puedes ayudar compartiendo el primer reporte de tu zona.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section how-section">
+        <div class="eyebrow">¿CÓMO FUNCIONA AQUAPRIOR?</div>
+        <h2>Informar es el primer paso</h2>
+        <div class="steps">
+            <div><b aria-hidden="true">1</b><h4>Reporta</h4><p>Indica dónde observaste la interrupción y comparte los detalles disponibles.</p></div>
+            <div><b aria-hidden="true">2</b><h4>Conectamos reportes</h4><p>El sistema agrupa reportes cercanos para identificar incidencias por zona.</p></div>
+            <div><b aria-hidden="true">3</b><h4>Consulta la información</h4><p>Revisa el mapa, el estado y la prioridad estimada de las incidencias.</p></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+    const homeIncidents = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        incidents.Select(i => new {
+            lat = Math.Round(i.CenterLatitude, 3),
+            lng = Math.Round(i.CenterLongitude, 3),
+            district = i.District,
+            score = i.PriorityScore,
+            label = i.PriorityLabel
+        })));
+    initMiniMap('homeMap', homeIncidents);
+</script>
+}
