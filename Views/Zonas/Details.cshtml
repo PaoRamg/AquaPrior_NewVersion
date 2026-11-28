@@ -1,143 +1,108 @@
-@model AquaPrior.Models.Incident
+@using AquaPrior.Models
+@using System.Globalization
+@model Incident
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle de la incidencia";
+    var hasLocation = Model.CenterLatitude != 0 || Model.CenterLongitude != 0;
+    var latitude = Math.Round(Model.CenterLatitude, 3).ToString("F3", CultureInfo.InvariantCulture);
+    var longitude = Math.Round(Model.CenterLongitude, 3).ToString("F3", CultureInfo.InvariantCulture);
+    var type = Model.Type switch
+    {
+        IncidentType.SinAgua => "Falta de agua",
+        IncidentType.BajaPresion => "Baja presión",
+        IncidentType.PosibleFuga => "Posible fuga",
+        _ => "Sin especificar"
+    };
+    var status = Model.Status switch
+    {
+        ReportStatus.EnRevision => "En revisión",
+        ReportStatus.AtencionComunicada => "Atención comunicada",
+        ReportStatus.FinalizadoComunicado => "Finalización comunicada",
+        _ => Model.Status.ToString()
+    };
+    var duration = Model.DurationHours switch
+    {
+        null => "Sin datos",
+        > 0 and < (1.0 / 60) => "Menos de 1 min",
+        < 1 => $"{Model.DurationHours.Value * 60:0.#} min",
+        _ => $"{Model.DurationHours.Value:0.##} h"
+    };
+    var essentialService = Model.EssentialServiceAffected switch
+    {
+        true => "Sí",
+        false => "No",
+        null => "Sin datos"
+    };
 }
 
-<h1>Details</h1>
+<section class="zones-page">
+    <div class="container section">
+        <header class="zones-heading">
+            <div>
+                <h1>@Model.District · Incidencia #@Model.Id</h1>
+                <p>@type · @status</p>
+            </div>
+            <a class="btn-aqua" asp-action="Index">Volver a zonas afectadas</a>
+        </header>
 
-<div>
-    <h4>Incident</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Type)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Type)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.District)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.District)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CenterLatitude)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CenterLatitude)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CenterLongitude)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CenterLongitude)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FirstReportedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FirstReportedAt)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.LastReportedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.LastReportedAt)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReportCount)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReportCount)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AffectedHouseholds)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AffectedHouseholds)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DurationHours)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DurationHours)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EssentialServiceAffected)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EssentialServiceAffected)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Severity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Severity)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GeographicScope)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GeographicScope)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PriorityScore)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PriorityScore)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DataCoverage)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DataCoverage)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PriorityLabel)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PriorityLabel)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Reports)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Reports)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Reviews)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Reviews)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+        <div class="zones-grid">
+            <section class="zone-card">
+                <h2>Ubicación aproximada</h2>
+                @if (hasLocation)
+                {
+                    <p>@Model.District · Latitud @latitude · Longitud @longitude</p>
+                    <div id="incident-map" class="pick-map" data-latitude="@latitude" data-longitude="@longitude"
+                         role="region" aria-label="Mapa de la ubicación aproximada de la incidencia"></div>
+                }
+                else
+                {
+                    <p>@Model.District · Sin coordenadas disponibles</p>
+                }
+                <p class="zone-date mt-3 mb-0">AquaPrior agrupa los reportes del mismo tipo si están a 500 metros o menos del centro de una incidencia y su último reporte fue en las 48 horas anteriores. Por eso un distrito puede tener varias incidencias.</p>
+            </section>
+            <section class="zone-card">
+                <h2>Impacto reportado</h2>
+                <dl class="zone-metrics">
+                    <div><dt>Reportes</dt><dd>@Model.ReportCount</dd></div>
+                    <div><dt>Hogares potencialmente afectados</dt><dd>@Model.AffectedHouseholds</dd></div>
+                    <div><dt>Duración estimada</dt><dd>@duration</dd></div>
+                    <div><dt>Servicio esencial afectado</dt><dd>@essentialService</dd></div>
+                    <div><dt>Gravedad</dt><dd>@(Model.Severity?.ToString() ?? "Sin datos")</dd></div>
+                    <div><dt>Alcance geográfico</dt><dd>@(Model.GeographicScope?.ToString() ?? "Sin datos")</dd></div>
+                </dl>
+            </section>
+            <section class="zone-card">
+                <h2>Prioridad estimada</h2>
+                <dl class="zone-metrics">
+                    <div><dt>Nivel de prioridad</dt><dd>@Model.PriorityLabel</dd></div>
+                    <div><dt>Puntaje</dt><dd>@Model.PriorityScore.ToString("0.0") / 100</dd></div>
+                    <div><dt>Cobertura de datos</dt><dd>@Model.DataCoverage.ToString("0.0")%</dd></div>
+                </dl>
+            </section>
+            <section class="zone-card">
+                <h2>Historial de la incidencia</h2>
+                <dl class="zone-metrics">
+                    <div><dt>Primer reporte (UTC)</dt><dd>@Model.FirstReportedAt.ToString("dd/MM/yyyy · HH:mm")</dd></div>
+                    <div><dt>Último reporte (UTC)</dt><dd>@Model.LastReportedAt.ToString("dd/MM/yyyy · HH:mm")</dd></div>
+                </dl>
+            </section>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const incidentMapElement = document.getElementById('incident-map');
+        if (incidentMapElement && window.L) {
+            const point = [Number(incidentMapElement.dataset.latitude), Number(incidentMapElement.dataset.longitude)];
+            const incidentMap = L.map(incidentMapElement, { scrollWheelZoom: false }).setView(point, 16);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(incidentMap);
+            L.marker(point, { alt: 'Ubicación aproximada de la incidencia' }).addTo(incidentMap);
+        } else if (incidentMapElement) {
+            incidentMapElement.hidden = true;
+        }
+    </script>
+}
