@@ -5,6 +5,8 @@ public class Incident
     public int Id { get; set; }
     public IncidentType Type { get; set; }
     [Required, StringLength(160)] public string District { get; set; } = "";
+    public int? CityId { get; set; }
+    public City? City { get; set; }
     public double CenterLatitude { get; set; }
     public double CenterLongitude { get; set; }
     public ReportStatus Status { get; set; } = ReportStatus.Recibido;
