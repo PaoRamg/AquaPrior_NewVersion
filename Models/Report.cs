@@ -10,6 +10,8 @@ public class Report
     [Required] public IncidentType Type { get; set; }
     [Required, StringLength(600)] public string Description { get; set; } = "";
     [Required, StringLength(160)] public string District { get; set; } = "";
+    public int? CityId { get; set; }
+    public City? City { get; set; }
     [StringLength(300)] public string? Address { get; set; }
     [Range(-90,90)] public double Latitude { get; set; }
     [Range(-180,180)] public double Longitude { get; set; }

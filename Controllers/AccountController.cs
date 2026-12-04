@@ -138,6 +138,6 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult AccessDenied()
     {
-        return View();
+        return new ViewResult { StatusCode = StatusCodes.Status403Forbidden };
     }
 }

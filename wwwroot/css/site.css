@@ -51,6 +51,8 @@
 .zone-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:18px 0;border-top:1px solid #1b4a57;border-bottom:1px solid #1b4a57;margin-top:16px}
 .zone-metrics span{display:block;color:#a8c7d0;font-size:11px;margin-bottom:4px}
 .zone-metrics strong{font-size:16px;color:#effcff}
+.zone-metrics dt{color:#a8c7d0;font-size:12px;margin-bottom:4px}
+.zone-metrics dd{color:#effcff;font-size:16px;font-weight:700;margin:0}
 .zone-metrics .priority-high{color:#ffaaa8}
 .zone-metrics .priority-medium{color:#ffd18a}
 .zone-metrics .priority-low{color:#8cebd5}
@@ -89,4 +91,43 @@ html.aqua-high-contrast a,html.aqua-high-contrast .eyebrow,html.aqua-high-contra
 html.aqua-high-contrast p,html.aqua-high-contrast small,html.aqua-high-contrast label,html.aqua-high-contrast span{color:#fff}
 @media(max-width:900px){.hero-inner{grid-template-columns:1fr;gap:24px}.hero-carousel{max-width:none;margin:0}.hero-content{max-width:700px}}
 @media(max-width:700px){.hero-carousel .carousel-item{height:270px}.community-callout{align-items:flex-start;flex-wrap:wrap}.community-callout .btn-outline-aqua{margin-left:0}.zones-heading{align-items:flex-start;flex-direction:column}.zones-summary{grid-template-columns:1fr}.zones-grid{grid-template-columns:1fr}.zones-list-heading{align-items:flex-start;gap:10px;flex-direction:column}}
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+body > #main-content {
+    flex-grow: 1;
+}
+
+.login-card a {
+    color: var(--mint);
+}
+
+.login-card .form-check-label {
+    display: inline;
+    margin: 0;
+}
+
+.login-card .form-check-input {
+    background-color: var(--bg2);
+    border-color: var(--muted);
+}
+
+.login-card .form-check-input:checked {
+    background-color: #087e78;
+    border-color: var(--mint);
+}
+
+.login-card .login-password-toggle {
+    color: var(--mint);
+    background-color: var(--panel);
+    border-color: #245666;
+}
+
+.login-card .login-password-toggle:hover {
+    color: var(--text);
+    background-color: var(--panel2);
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

@@ -60,22 +60,22 @@
                 <input asp-for="Password"
                        type="password"
                        class="form-control"
+                       aria-describedby="password-requirements"
                        placeholder="Crea una contraseña" />
 
                 <span asp-validation-for="Password"
                       class="text-danger">
                 </span>
-                <small class="text-muted d-block mt-2">
+                <div id="password-requirements" class="muted mt-2">
                     Tu contraseña debe cumplir estos requisitos:
-                </small>
-
-                <ul class="text-muted small mt-1">
-                    <li>Al menos 8 caracteres.</li>
-                    <li>Al menos una letra mayúscula (A-Z).</li>
-                    <li>Al menos una letra minúscula (a-z).</li>
-                    <li>Al menos un número (0-9).</li>
-                    <li>Al menos un carácter especial (!, @@, #, $, etc.).</li>
-                </ul>
+                    <ul class="mt-1 mb-0">
+                        <li>Al menos 8 caracteres.</li>
+                        <li>Al menos una letra mayúscula (A-Z).</li>
+                        <li>Al menos una letra minúscula (a-z).</li>
+                        <li>Al menos un número (0-9).</li>
+                        <li>Al menos un carácter especial (!, @@, #, $, etc.).</li>
+                    </ul>
+                </div>
             </div>
 
             <div class="mb-3">

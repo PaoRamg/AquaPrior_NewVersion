@@ -6,10 +6,12 @@ using Microsoft.EntityFrameworkCore;
 namespace AquaPrior.Services;
 public class ReportService : IReportService
 {
-    private readonly IRepository<Report> _reports; private readonly IRepository<Incident> _incidents; private readonly IPrioritizationService _priority; private readonly IAuditService _audit; private readonly IWebHostEnvironment _env;
-    public ReportService(IRepository<Report> reports,IRepository<Incident> incidents,IPrioritizationService priority,IAuditService audit,IWebHostEnvironment env){_reports=reports;_incidents=incidents;_priority=priority;_audit=audit;_env=env;}
+    private readonly IRepository<Report> _reports; private readonly IRepository<Incident> _incidents; private readonly IRepository<City> _cities; private readonly IPrioritizationService _priority; private readonly IAuditService _audit; private readonly IWebHostEnvironment _env;
+    public ReportService(IRepository<Report> reports,IRepository<Incident> incidents,IRepository<City> cities,IPrioritizationService priority,IAuditService audit,IWebHostEnvironment env){_reports=reports;_incidents=incidents;_cities=cities;_priority=priority;_audit=audit;_env=env;}
     public async Task<int> CreateAsync(string userId,CreateReportViewModel model,IFormFile? evidence)
     {
+        var city = await _cities.Query().FirstOrDefaultAsync(x => x.Id == model.CityId && x.IsActive && x.Department.IsActive);
+        if (city == null) throw new InvalidOperationException("Selecciona una ciudad activa del catálogo");
         string? path=null;
         if(evidence is { Length: > 0 })
         {
@@ -22,9 +24,9 @@ public class ReportService : IReportService
         var candidates=await _incidents.Query().Where(x=>x.Type==model.Type && x.LastReportedAt>=now.AddHours(-48)).ToListAsync();
         var match=candidates.Where(x=>DistanceKm(x.CenterLatitude,x.CenterLongitude,model.Latitude,model.Longitude)<=0.5).OrderBy(x=>DistanceKm(x.CenterLatitude,x.CenterLongitude,model.Latitude,model.Longitude)).FirstOrDefault();
         Incident incident;
-        if(match==null){incident=new Incident{Type=model.Type,District=model.District,CenterLatitude=model.Latitude,CenterLongitude=model.Longitude,FirstReportedAt=now,LastReportedAt=now};await _incidents.AddAsync(incident);await _incidents.SaveChangesAsync();}
-        else { incident=match; incident.LastReportedAt=now; incident.ReportCount++; incident.CenterLatitude=(incident.CenterLatitude+model.Latitude)/2; incident.CenterLongitude=(incident.CenterLongitude+model.Longitude)/2; _incidents.Update(incident); await _incidents.SaveChangesAsync(); }
-        var report=new Report{UserId=userId,Type=model.Type,Description=model.Description,District=model.District,Address=model.Address,Latitude=model.Latitude,Longitude=model.Longitude,OccurredAt=DateTime.SpecifyKind(model.OccurredAt,DateTimeKind.Local).ToUniversalTime(),EvidencePath=path,IncidentId=incident.Id};
+        if(match==null){incident=new Incident{Type=model.Type,District=city.Name,CityId=city.Id,CenterLatitude=model.Latitude,CenterLongitude=model.Longitude,FirstReportedAt=now,LastReportedAt=now};await _incidents.AddAsync(incident);await _incidents.SaveChangesAsync();}
+        else { incident=match; incident.LastReportedAt=now; incident.ReportCount++; incident.CityId=city.Id; incident.District=city.Name; incident.CenterLatitude=(incident.CenterLatitude+model.Latitude)/2; incident.CenterLongitude=(incident.CenterLongitude+model.Longitude)/2; _incidents.Update(incident); await _incidents.SaveChangesAsync(); }
+        var report=new Report{UserId=userId,Type=model.Type,Description=model.Description,District=city.Name,CityId=city.Id,Address=model.Address,Latitude=model.Latitude,Longitude=model.Longitude,OccurredAt=DateTime.SpecifyKind(model.OccurredAt,DateTimeKind.Local).ToUniversalTime(),EvidencePath=path,IncidentId=incident.Id};
         await _reports.AddAsync(report); await _reports.SaveChangesAsync();
         // Para el prototipo, número de reportes asociados es una señal de alcance; no equivale a hogares únicos.
         incident.ReportCount=await _reports.Query().CountAsync(x=>x.IncidentId==incident.Id);

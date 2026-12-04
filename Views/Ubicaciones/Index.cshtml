@@ -1,0 +1,145 @@
+@model UbicacionesIndexViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Catálogo de ubicaciones";
+    var selected = Model.SelectedDepartment;
+}
+
+<div class="container section">
+    <div class="eyebrow">ADMINISTRACIÓN · MAESTRO-DETALLE</div>
+    <h2>Catálogo de ubicaciones</h2>
+    <p class="muted">Administrar departamentos y sus ciudades (Las coordenadas de cada ciudad centran el mapa del formulario de reportes)</p>
+
+    <div class="row g-4">
+        <section class="col-lg-4" aria-labelledby="departments-heading">
+            <div class="form-card">
+                <h3 id="departments-heading">Departamentos</h3>
+                <form asp-action="CrearDepartamento" method="post" class="mb-4">
+                    <label for="newDepartment">Agregar departamento</label>
+                    <div class="input-group">
+                        <input id="newDepartment" name="name" class="form-control" maxlength="100" required placeholder="Ej. La Libertad" />
+                        <button class="btn-aqua" type="submit">Agregar</button>
+                    </div>
+                    @Html.AntiForgeryToken()
+                </form>
+
+                @if (!Model.Departments.Any())
+                {
+                    <p class="empty">Todavía no hay departamentos registrados.</p>
+                }
+                else
+                {
+                    <div class="list-group">
+                        @foreach (var department in Model.Departments)
+                        {
+                            <div class="list-group-item @(department.Id == Model.SelectedDepartmentId ? "active" : "")">
+                                <a asp-action="Index" asp-route-departamentoId="@department.Id" class="text-decoration-none @(department.Id == Model.SelectedDepartmentId ? "text-white" : "")">
+                                    <strong>@department.Name</strong>
+                                    <span class="d-block small">@department.Cities.Count ciudad(es) · @(department.IsActive ? "Activo" : "Inactivo")</span>
+                                </a>
+                                <form asp-action="EditarDepartamento" method="post" class="mt-2">
+                                    <input type="hidden" name="id" value="@department.Id" />
+                                    <div class="input-group input-group-sm">
+                                        <input name="name" class="form-control" value="@department.Name" maxlength="100" required aria-label="Nombre del departamento" />
+                                        <button class="btn btn-outline-secondary" type="submit">Guardar</button>
+                                    </div>
+                                </form>
+                                <form asp-action="EliminarDepartamento" method="post" class="mt-2" onsubmit="return confirm('Eliminar este departamento?');">
+                                    <input type="hidden" name="id" value="@department.Id" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar maestro</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="col-lg-8" aria-labelledby="cities-heading">
+            <div class="form-card wide">
+                @if (selected == null)
+                {
+                    <h3 id="cities-heading">Ciudades</h3>
+                    <p class="muted">Agrega un departamento para comenzar a registrar sus ciudades.</p>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                        <div>
+                            <div class="eyebrow">DETALLE DEL DEPARTAMENTO</div>
+                            <h3 id="cities-heading">@selected.Name</h3>
+                            <p class="muted">Cada fila guarda la latitud y longitud usadas como centro inicial del mapa.</p>
+                        </div>
+                    </div>
+
+                    <form asp-action="CrearCiudad" method="post" class="row g-2 align-items-end mb-4">
+                        <input type="hidden" name="departmentId" value="@selected.Id" />
+                        <div class="col-md-4">
+                            <label for="newCity">Ciudad o distrito</label>
+                            <input id="newCity" name="name" class="form-control" maxlength="120" required placeholder="Ej. Simbal" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="newLatitude">Latitud</label>
+                            <input id="newLatitude" name="latitude" type="number" step="any" min="-90" max="90" class="form-control" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="newLongitude">Longitud</label>
+                            <input id="newLongitude" name="longitude" type="number" step="any" min="-180" max="180" class="form-control" required />
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn-aqua w-100" type="submit">Agregar</button>
+                        </div>
+                        @Html.AntiForgeryToken()
+                    </form>
+
+                    <div class="table-wrap">
+                        <table class="table aqua-table align-middle">
+                            <thead>
+                                <tr><th>Ciudad</th><th>Latitud</th><th>Longitud</th><th>Estado</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var city in selected.Cities.OrderBy(x => x.Name))
+                                {
+                                    <tr>
+                                        <td colspan="5">
+                                            <form asp-action="EditarCiudad" method="post" class="row g-2 align-items-center">
+                                                <input type="hidden" name="id" value="@city.Id" />
+                                                <input type="hidden" name="departmentId" value="@selected.Id" />
+                                                <div class="col-md-3">
+                                                    <label class="visually-hidden" for="city-name-@city.Id">Nombre</label>
+                                                    <input id="city-name-@city.Id" name="name" value="@city.Name" class="form-control form-control-sm" maxlength="120" required />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="visually-hidden" for="city-lat-@city.Id">Latitud</label>
+                                                    <input id="city-lat-@city.Id" name="latitude" type="number" step="any" min="-90" max="90" value="@city.Latitude.ToString("F6", CultureInfo.InvariantCulture)" class="form-control form-control-sm" required />
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="visually-hidden" for="city-lng-@city.Id">Longitud</label>
+                                                    <input id="city-lng-@city.Id" name="longitude" type="number" step="any" min="-180" max="180" value="@city.Longitude.ToString("F6", CultureInfo.InvariantCulture)" class="form-control form-control-sm" required />
+                                                </div>
+                                                <div class="col-md-2 form-check">
+                                                    <input id="city-active-@city.Id" name="isActive" type="checkbox" value="true" class="form-check-input" checked="@city.IsActive" />
+                                                    <label for="city-active-@city.Id" class="form-check-label">Activa</label>
+                                                </div>
+                                                <div class="col-md-3 d-flex gap-2 flex-wrap">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Guardar</button>
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit" formaction="@Url.Action("EliminarCiudad")" formmethod="post" name="id" value="@city.Id" onclick="return confirm('¿Eliminar esta ciudad?');">Eliminar</button>
+                                                </div>
+                                                @Html.AntiForgeryToken()
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!selected.Cities.Any())
+                                {
+                                    <tr><td colspan="5" class="empty">Este departamento todavía no tiene ciudades</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <small class="muted">Si una ciudad ya está vinculada a reportes, desactívala para conservar su historial</small>
+                }
+            </div>
+        </section>
+    </div>
+</div>

@@ -1,11 +1,15 @@
 function initMiniMap(id, points){const el=document.getElementById(id);if(!el||!window.L)return;const map=L.map(id,{scrollWheelZoom:false}).setView([-8.1116,-79.0287],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);(points||[]).forEach(p=>{if(p.lat&&p.lng)L.circleMarker([p.lat,p.lng],{radius:8,color:'#062b36',weight:2,fillColor:p.score>=75?'#ed666b':p.score>=45?'#e9a33d':'#63dfcb',fillOpacity:.95}).addTo(map).bindPopup(`${p.district}<br>Prioridad: ${p.label}`)});}
 function initFullMap(id,points){const el=document.getElementById(id);if(!el||!window.L)return;const map=L.map(id).setView([-8.1116,-79.0287],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);(points||[]).forEach(p=>{if(p.lat&&p.lng)L.circleMarker([p.lat,p.lng],{radius:9,color:'#052c37',weight:2,fillColor:p.score>=75?'#ed666b':p.score>=45?'#e9a33d':'#63dfcb',fillOpacity:.95}).addTo(map).bindPopup(`<b>${p.district}</b><br>${p.type}<br>${p.count} reportes<br>Prioridad: ${p.score}/100 (${p.label})`)});}
-function initLocationPicker(id,latId,lngId,addressId,statusId){
+function initLocationPicker(id,latId,lngId,addressId,statusId,cityId){
     const el=document.getElementById(id);
     if(!el||!window.L)return;
     const lat=document.getElementById(latId),lng=document.getElementById(lngId);
     const address=document.getElementById(addressId),status=document.getElementById(statusId);
-    const map=L.map(id).setView([-8.1116,-79.0287],12);
+    const citySelect=cityId?document.getElementById(cityId):null;
+    const selectedCity=citySelect?.selectedOptions?.[0];
+    const initialLat=Number(selectedCity?.dataset?.lat)||Number(lat?.value)||-8.1116;
+    const initialLng=Number(selectedCity?.dataset?.lng)||Number(lng?.value)||-79.0287;
+    const map=L.map(id).setView([initialLat,initialLng],14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
     let marker=null,lookupTimer=null,lastLookup=0,lookupSequence=0;
     async function findApproximateAddress(a,b){
@@ -49,7 +53,16 @@ function initLocationPicker(id,latId,lngId,addressId,statusId){
     }
     map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,true));
     window.setAquaPoint=setPoint;window.aquaPickerMap=map;
-    setPoint(-8.1116,-79.0287,false);
+    setPoint(initialLat,initialLng,false);
+    citySelect?.addEventListener('change',()=>{
+        const option=citySelect.selectedOptions[0];
+        const cityLat=Number(option?.dataset?.lat),cityLng=Number(option?.dataset?.lng);
+        if(!Number.isFinite(cityLat)||!Number.isFinite(cityLng))return;
+        map.setView([cityLat,cityLng],14);
+        setPoint(cityLat,cityLng,false);
+        if(address)address.value='';
+        if(status)status.textContent='Mapa centrado en '+option.textContent.trim()+'. Puedes ajustar el punto exacto.';
+    });
 }
 function useDeviceLocation(){if(!navigator.geolocation){alert('Tu navegador no permite geolocalización. Selecciona el punto manualmente.');return;}navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;window.setAquaPoint(latitude,longitude);window.aquaPickerMap?.setView([latitude,longitude],15);},()=>alert('No fue posible obtener tu ubicación. Revisa los permisos o selecciona el punto manualmente.'),{enableHighAccuracy:true,timeout:10000});}
 

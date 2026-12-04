@@ -14,7 +14,7 @@ Aplicación académica funcional en un único proyecto ASP.NET Core MVC (.NET 8)
 1. Extrae el ZIP.
 2. Abre `AquaPrior.csproj` en Visual Studio 2022.
 3. Revisa `appsettings.json` y ajusta `DefaultConnection` si tu SQL Server no usa LocalDB.
-4. Ejecuta con HTTPS (`F5`). La aplicación crea la base de datos con `EnsureCreated` en el primer arranque y crea los roles y administrador inicial.
+4. Ejecuta con HTTPS (`F5`). La aplicación aplica las migraciones pendientes y crea los roles, el administrador inicial y el catálogo de ubicaciones.
 5. Abre la URL local. La landing pública no requiere iniciar sesión.
 
 ### Administrador inicial
@@ -40,6 +40,8 @@ Libra\*123
 * Priorización mediante Strategy con pesos iniciales: viviendas 30%, duración 25%, servicios esenciales 20%, gravedad 15%, extensión geográfica 10%. La puntuación se normaliza con los datos disponibles y muestra cobertura; con cobertura menor al 50% se marca provisional.
 * Funcionario autorizado: revisar incidencia, registrar observación y comunicar estado.
 * Administrador: autorizar cuentas como funcionarios y consultar auditoría.
+* Administrador: gestionar departamentos y ciudades desde **Ciudades y coordenadas**. Las ciudades son el detalle de cada departamento y guardan latitud, longitud y estado activo.
+* Ciudadano: elegir una ciudad del catálogo al reportar. El mapa y las coordenadas iniciales se actualizan con el punto configurado; el marcador se puede mover para precisar el lugar.
 
 ## Patrones
 
@@ -56,7 +58,8 @@ Libra\*123
 * Las coordenadas públicas se redondean para reducir exposición de domicilios exactos. Las coordenadas originales quedan almacenadas para la gestión interna.
 * La geolocalización del navegador requiere permiso del usuario y un contexto seguro (HTTPS o localhost). Si se deniega, se puede seleccionar el punto manualmente.
 * Las imágenes se guardan en `wwwroot/uploads`; en un despliegue real, usar almacenamiento privado, validación de contenido y controles adicionales.
-* Se usa `EnsureCreated` para facilitar la primera ejecución del proyecto académico. Si el equipo continuará evolucionando el esquema, sustituirlo por migraciones EF Core: crear migración inicial y cambiar `EnsureCreatedAsync()` por `MigrateAsync()`.
+* La migración `202612010001_AddDepartmentCityCatalog` agrega el catálogo y relaciones opcionales en `Reports` e `Incidents`; los reportes históricos se conservan. También se incluye `Data/Migrations/ActualizarCatalogoUbicaciones.sql` para aplicar el mismo cambio desde SSMS si se prefiere.
+* Las coordenadas incluidas son centros iniciales aproximados. Un administrador puede corregirlas en el catálogo antes de usarlas como referencia.
 * Los recursos de Bootstrap, Leaflet y OpenStreetMap se cargan desde internet.
 
 ## Estructura
